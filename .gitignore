@@ -1,0 +1,17 @@
+# R
+.Rhistory
+.RData
+.Rproj.user/
+*.Rproj
+
+# dados baixados (o script 01 baixa de novo)
+dados/brutos/
+dados/*.rds
+
+# modelos treinados sao grandes, da pra gerar de novo
+resultados/modelos/
+
+# sistema
+.DS_Store
+Thumbs.db
+Rplots.pdf
