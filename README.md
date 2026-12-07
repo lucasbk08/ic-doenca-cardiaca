@@ -1,24 +1,31 @@
 # Predição de doença cardíaca com aprendizado de máquina supervisionado
 
-Código da minha Iniciação Científica (PIBIC 2026): comparação de modelos de aprendizado de máquina para classificar presença de doença arterial coronariana, olhando ao mesmo tempo para **desempenho preditivo** e **interpretabilidade clínica**.
+Código da minha Iniciação Científica (PIBIC 2026): comparação de modelos de aprendizado de máquina para classificar presença de doença arterial coronariana, olhando ao mesmo tempo para **desempenho preditivo**, **calibração** e **interpretabilidade**, inclusive das predições individuais.
 
 **Aluno:** Lucas Bacil Karam
 
+> Este é um estudo experimental de comparação de métodos com uma base histórica de 297 pacientes. Nenhum modelo daqui é uma ferramenta diagnóstica validada nem deve ser usado em decisões clínicas.
+
 ## Pergunta de pesquisa
 
-Qual modelo de aprendizado de máquina supervisionado tem o melhor equilíbrio entre desempenho preditivo e interpretabilidade na classificação de doença cardíaca coronariana a partir de variáveis clínicas?
+Qual modelo supervisionado tem o melhor equilíbrio entre desempenho preditivo e interpretabilidade clínica na classificação de doença arterial coronariana, quando avaliado sem vazamento de informação e com explicações individuais das predições?
 
 ## Dados
 
-[Cleveland Heart Disease Dataset](https://archive.ics.uci.edu/dataset/45/heart+disease) (Detrano et al., 1989; Janosi et al., 1989, DOI [10.24432/C52P4X](https://doi.org/10.24432/C52P4X)), licença CC BY 4.0.
+[Heart Disease Dataset do UCI](https://archive.ics.uci.edu/dataset/45/heart+disease) (Detrano et al., 1989; Janosi et al., 1989, DOI [10.24432/C52P4X](https://doi.org/10.24432/C52P4X)), licença CC BY 4.0.
 
-- 303 pacientes, 13 preditoras + alvo `num` (0 a 4)
-- Alvo binarizado: 0 = sem doença, 1–4 = com doença
-- 6 observações com ausentes em `ca` e `thal` são removidas → **297 observações** (137 sem doença, 160 com doença)
+- **Cleveland** (base principal): 303 pacientes, 164 sem doença e 139 com doença. Depois de remover 6 casos com ausentes em `ca` e `thal`: **297 pacientes, 160 sem doença (53,9%) e 137 com doença (46,1%)**.
+- **Hungria, Suíça e VA Long Beach**: usadas só como validação externa.
 
-O arquivo não fica no repositório: o script `01_obter_dados.R` baixa direto do UCI. Se o download falhar, baixe `processed.cleveland.data` pelo site e coloque em `dados/brutos/`.
+Atenção: é a versão do UCI, não o `heart.csv` do Kaggle. O Kaggle recodificou o alvo, e lá aparecem 138/165 com as classes invertidas.
 
-## Modelos
+Os arquivos não ficam no repositório: o script `01_obter_dados.R` baixa direto do UCI. Se o download falhar, baixe os arquivos `processed.*.data` pelo site e coloque em `dados/brutos/`.
+
+## O que o pipeline faz
+
+**Dois cenários de variáveis:** completo (13 preditoras) e sem exames (sem `ca` e `thal`, que só existem depois de fluoroscopia e cintilografia).
+
+**Validação cruzada aninhada:** 10 folds externos (avaliação) × 5 folds internos (grid search). Cada paciente é previsto por um modelo que nunca o viu, nem no treino nem no ajuste de hiperparâmetros. A normalização é estimada só no treino de cada fold.
 
 | Modelo | Pacote | Hiperparâmetros testados |
 |---|---|---|
@@ -27,41 +34,31 @@ O arquivo não fica no repositório: o script `01_obter_dados.R` baixa direto do
 | Random forest | `randomForest` | `mtry` ∈ {2, …, 7}, `ntree` = 500 |
 | Gradient boosting | `gbm` | `n.trees` ∈ {100, 200, 300}, `interaction.depth` ∈ {1, 2, 3}, `shrinkage` ∈ {0,01; 0,10} |
 
-Todos treinados com `caret`, validação cruzada estratificada 10-fold (os **mesmos folds** para os quatro modelos), escolha de hiperparâmetros pela AUC e `set.seed(42)`.
+**Métricas:** AUC-ROC (principal), sensibilidade, especificidade, acurácia, F1, Brier score e calibração (intercepto, inclinação e curva). Comparação entre modelos por teste t pareado da AUC por fold (Holm) e teste de DeLong.
 
-A normalização z-score das variáveis contínuas é feita pelo `preProcess` do caret, que estima média e desvio só no treino de cada fold (evita *data leakage*). As categóricas entram como fator e não são normalizadas.
+**Interpretabilidade global:** odds ratios da regressão logística, árvore podada, Mean Decrease Gini/Accuracy, influência relativa do GBM.
 
-## Métricas
+**Interpretabilidade individual (SHAP):** valores SHAP na escala log-odds, estimados por amostragem de permutações (Štrumbelj e Kononenko, 2014). A implementação é conferida contra o SHAP exato da regressão logística. O script mede a concordância das explicações dos ensembles com a logística e a estabilidade delas entre folds.
 
-AUC-ROC (principal), sensibilidade, especificidade, acurácia e F1, calculadas em cada fold de validação. Também são geradas:
-
-- curvas ROC sobrepostas com as predições de validação (out-of-fold) e IC 95% da AUC;
-- matrizes de confusão com limiar 0,5, também nas predições de validação;
-- comparação entre modelos fold a fold (`resamples` + teste t pareado) e teste de DeLong entre as curvas ROC.
-
-## Interpretabilidade
-
-- Regressão logística: odds ratios com IC 95% (modelo reajustado sem normalização, para o OR ficar na unidade clínica original);
-- Árvore: árvore podada com o `cp` escolhido, desenhada com `rpart.plot`;
-- Random forest: Mean Decrease Gini e Mean Decrease Accuracy;
-- Gradient boosting: influência relativa;
-- Comparação dos rankings de importância entre os modelos (correlação de Spearman).
+**Validação externa:** os modelos do cenário sem exames, treinados só no Cleveland, são aplicados às bases de Hungria, Suíça e VA.
 
 ## Estrutura
 
 ```
 R/
   00_pacotes.R              instala/carrega pacotes, semente
-  01_obter_dados.R          download do dataset
+  01_obter_dados.R          download das 4 bases e conferência das classes
   02_analise_exploratoria.R
-  03_preprocessamento.R     ausentes, alvo binário, fatores, folds
-  funcoes.R                 métricas e trainControl usados nos modelos
+  03_preprocessamento.R     ausentes, alvo binário, fatores, folds, bases externas
+  funcoes.R                 validação aninhada, métricas, calibração, SHAP
   04_regressao_logistica.R
   05_arvore_decisao.R
   06_random_forest.R
   07_gradient_boosting.R
-  08_avaliacao.R            métricas, ROC, matrizes, testes
-  09_interpretabilidade.R   OR, árvore, importâncias
+  08_avaliacao.R            métricas, ROC, matrizes, calibração, testes
+  09_interpretabilidade.R   OR, árvore, importâncias globais
+  10_shap.R                 explicações individuais, concordância, estabilidade
+  11_validacao_externa.R    Hungria, Suíça, VA
 run_all.R                   roda tudo na ordem
 resultados/
   figuras/                  gráficos (.png)
@@ -76,12 +73,14 @@ Precisa do R (≥ 4.1). Na pasta raiz do projeto:
 source("run_all.R")
 ```
 
-Os pacotes que faltarem são instalados automaticamente. Os scripts também podem ser rodados um por um, na ordem dos números.
+Os pacotes que faltarem são instalados automaticamente. A validação aninhada e o SHAP levam alguns minutos. As versões dos pacotes ficam em `resultados/sessionInfo.txt`.
 
 ## Referências principais
 
 - BREIMAN, L. Random Forests. *Machine Learning*, v. 45, n. 1, p. 5–32, 2001.
 - DETRANO, R. et al. International application of a new probability algorithm for the diagnosis of coronary artery disease. *American Journal of Cardiology*, v. 64, p. 304–310, 1989.
 - FRIEDMAN, J. H. Greedy function approximation: a gradient boosting machine. *The Annals of Statistics*, v. 29, n. 5, p. 1189–1232, 2001.
-- KUHN, M. Building Predictive Models in R Using the caret Package. *Journal of Statistical Software*, v. 28, n. 5, 2008.
+- LUNDBERG, S. M.; LEE, S.-I. A unified approach to interpreting model predictions. *NeurIPS*, v. 30, 2017.
 - RUDIN, C. Stop explaining black box machine learning models for high stakes decisions and use interpretable models instead. *Nature Machine Intelligence*, v. 1, p. 206–215, 2019.
+- ŠTRUMBELJ, E.; KONONENKO, I. Explaining prediction models and individual predictions with feature contributions. *Knowledge and Information Systems*, v. 41, p. 647–665, 2014.
+- VARMA, S.; SIMON, R. Bias in error estimation when using cross-validation for model selection. *BMC Bioinformatics*, v. 7, 91, 2006.
