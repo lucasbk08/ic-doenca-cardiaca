@@ -13,7 +13,9 @@ scripts <- c(
   "R/06_random_forest.R",
   "R/07_gradient_boosting.R",
   "R/08_avaliacao.R",
-  "R/09_interpretabilidade.R"
+  "R/09_interpretabilidade.R",
+  "R/10_shap.R",
+  "R/11_validacao_externa.R"
 )
 
 inicio <- Sys.time()
