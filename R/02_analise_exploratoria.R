@@ -36,7 +36,7 @@ g <- ggplot(eda, aes(x = doenca, fill = doenca)) +
   geom_bar() +
   labs(x = NULL, y = "Pacientes", title = "Distribuicao da variavel alvo") +
   theme_minimal() + theme(legend.position = "none")
-ggsave("resultados/figuras/eda_classes.png", g, width = 5, height = 4)
+ggsave("resultados/figuras/eda_classes.png", g, width = 5, height = 4, bg = "white")
 
 # ---- variaveis continuas por classe ----
 # junta as 5 continuas num formato longo pra fazer um grafico so
@@ -49,14 +49,14 @@ g <- ggplot(longo, aes(x = values, fill = doenca)) +
   labs(x = NULL, y = "Densidade", fill = NULL,
        title = "Variaveis continuas por classe") +
   theme_minimal()
-ggsave("resultados/figuras/eda_continuas.png", g, width = 9, height = 6)
+ggsave("resultados/figuras/eda_continuas.png", g, width = 9, height = 6, bg = "white")
 
 g <- ggplot(longo, aes(x = doenca, y = values, fill = doenca)) +
   geom_boxplot() +
   facet_wrap(~ ind, scales = "free") +
   labs(x = NULL, y = NULL, title = "Boxplots das variaveis continuas") +
   theme_minimal() + theme(legend.position = "none")
-ggsave("resultados/figuras/eda_boxplots.png", g, width = 9, height = 6)
+ggsave("resultados/figuras/eda_boxplots.png", g, width = 9, height = 6, bg = "white")
 
 # ---- variaveis categoricas por classe ----
 longo_cat <- stack(lapply(eda[categoricas], as.character))
@@ -69,7 +69,7 @@ g <- ggplot(longo_cat, aes(x = values, fill = doenca)) +
   labs(x = "Categoria", y = "Proporcao", fill = NULL,
        title = "Proporcao de doenca por categoria") +
   theme_minimal()
-ggsave("resultados/figuras/eda_categoricas.png", g, width = 10, height = 7)
+ggsave("resultados/figuras/eda_categoricas.png", g, width = 10, height = 7, bg = "white")
 
 # ---- correlacao entre as continuas (e o alvo) ----
 cor_mat <- cor(cbind(cleveland[continuas], doenca = as.numeric(cleveland$num > 0)),
@@ -84,6 +84,6 @@ g <- ggplot(cor_longo, aes(Var1, Var2, fill = Freq)) +
                        limits = c(-1, 1)) +
   labs(x = NULL, y = NULL, fill = "r", title = "Correlacao de Pearson") +
   theme_minimal()
-ggsave("resultados/figuras/eda_correlacao.png", g, width = 6, height = 5)
+ggsave("resultados/figuras/eda_correlacao.png", g, width = 6, height = 5, bg = "white")
 
 cat("Analise exploratoria salva em resultados/\n")
