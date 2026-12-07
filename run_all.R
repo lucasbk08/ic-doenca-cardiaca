@@ -9,6 +9,7 @@ scripts <- c(
   "R/02_analise_exploratoria.R",
   "R/03_preprocessamento.R",
   "R/04_regressao_logistica.R",
+  "R/04b_regressao_penalizada.R",
   "R/05_arvore_decisao.R",
   "R/06_random_forest.R",
   "R/07_gradient_boosting.R",

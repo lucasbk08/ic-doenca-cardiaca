@@ -30,6 +30,7 @@ Os arquivos não ficam no repositório: o script `01_obter_dados.R` baixa direto
 | Modelo | Pacote | Hiperparâmetros testados |
 |---|---|---|
 | Regressão logística | `glm` (via caret) | — |
+| Regressão logística penalizada | `glmnet` | `alpha` ∈ {0 (ridge), 0,5, 1 (LASSO)}, `lambda` com 20 valores de 0,0001 a 1 |
 | Árvore de decisão (CART) | `rpart` | `cp` ∈ {0,001; 0,005; …; 0,100} |
 | Random forest | `randomForest` | `mtry` ∈ {2, …, 7}, `ntree` = 500 |
 | Gradient boosting | `gbm` | `n.trees` ∈ {100, 200, 300}, `interaction.depth` ∈ {1, 2, 3}, `shrinkage` ∈ {0,01; 0,10} |
@@ -52,6 +53,7 @@ R/
   03_preprocessamento.R     ausentes, alvo binário, fatores, folds, bases externas
   funcoes.R                 validação aninhada, métricas, calibração, SHAP
   04_regressao_logistica.R
+  04b_regressao_penalizada.R  ridge/LASSO, corrige a calibração da logística
   05_arvore_decisao.R
   06_random_forest.R
   07_gradient_boosting.R

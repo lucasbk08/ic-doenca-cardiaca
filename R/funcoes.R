@@ -20,6 +20,14 @@ cenarios <- list(
   sem_exames = dados[, !names(dados) %in% EXAMES]
 )
 
+# Transforma as categoricas em dummies (0/1), uma coluna por nivel
+# menos a referencia. Usado na regressao penalizada (glmnet so aceita
+# matriz numerica) e na validacao externa dela.
+dummificar <- function(d) {
+  mm <- model.matrix(doenca ~ ., data = d)[, -1, drop = FALSE]
+  data.frame(mm, doenca = d$doenca, check.names = FALSE)
+}
+
 # laco interno: 5 folds, escolhe hiperparametros pela AUC
 controle_interno <- trainControl(
   method = "cv", number = 5,
