@@ -9,6 +9,7 @@ source("R/funcoes.R")
 
 finais <- list(
   "Regressao logistica" = readRDS("resultados/modelos/regressao_logistica.rds")$sem_exames$final,
+  "Reg. logistica penalizada" = readRDS("resultados/modelos/regressao_penalizada.rds")$sem_exames$final,
   "Arvore de decisao"   = readRDS("resultados/modelos/arvore_decisao.rds")$sem_exames$final,
   "Random forest"       = readRDS("resultados/modelos/random_forest.rds")$sem_exames$final,
   "Gradient boosting"   = readRDS("resultados/modelos/gradient_boosting.rds")$sem_exames$final
@@ -18,6 +19,7 @@ externas <- readRDS("dados/externas_processadas.rds")
 # referencia: desempenho no proprio Cleveland pela validacao aninhada
 oof_cleveland <- list(
   "Regressao logistica" = readRDS("resultados/modelos/regressao_logistica.rds")$sem_exames$oof,
+  "Reg. logistica penalizada" = readRDS("resultados/modelos/regressao_penalizada.rds")$sem_exames$oof,
   "Arvore de decisao"   = readRDS("resultados/modelos/arvore_decisao.rds")$sem_exames$oof,
   "Random forest"       = readRDS("resultados/modelos/random_forest.rds")$sem_exames$oof,
   "Gradient boosting"   = readRDS("resultados/modelos/gradient_boosting.rds")$sem_exames$oof
@@ -36,7 +38,9 @@ for (m in names(finais)) {
   )
   for (b in names(externas)) {
     e <- externas[[b]]
-    prob <- predict(finais[[m]], e[, names(e) != "doenca"], type = "prob")$doenca
+    # a penalizada foi treinada com dummies, entao a base externa tambem
+    xe <- if (m == "Reg. logistica penalizada") dummificar(e) else e
+    prob <- predict(finais[[m]], xe[, names(xe) != "doenca"], type = "prob")$doenca
     ic <- ci.auc(roc_obj(e$doenca, prob))
     linhas[[length(linhas) + 1]] <- data.frame(
       modelo = m, base = b, n = nrow(e),
@@ -59,7 +63,7 @@ g <- ggplot(externa, aes(x = base, y = AUC, color = modelo)) +
   geom_hline(yintercept = 0.5, linetype = "dashed", color = "grey60") +
   geom_pointrange(aes(ymin = auc_ic_inf, ymax = auc_ic_sup),
                   position = position_dodge(width = 0.5)) +
-  scale_color_manual(values = c("black", "darkorange", "forestgreen", "royalblue")) +
+  scale_color_manual(values = c("black", "purple", "darkorange", "forestgreen", "royalblue")) +
   labs(x = NULL, y = "AUC (IC 95%)", color = NULL,
        title = "Validacao externa - modelos treinados no Cleveland (sem ca e thal)") +
   theme_minimal()

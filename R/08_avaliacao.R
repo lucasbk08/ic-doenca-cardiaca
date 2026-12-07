@@ -10,11 +10,12 @@ source("R/funcoes.R")
 
 res <- list(
   "Regressao logistica" = readRDS("resultados/modelos/regressao_logistica.rds"),
+  "Reg. logistica penalizada" = readRDS("resultados/modelos/regressao_penalizada.rds"),
   "Arvore de decisao"   = readRDS("resultados/modelos/arvore_decisao.rds"),
   "Random forest"       = readRDS("resultados/modelos/random_forest.rds"),
   "Gradient boosting"   = readRDS("resultados/modelos/gradient_boosting.rds")
 )
-cores <- c("black", "darkorange", "forestgreen", "royalblue")
+cores <- c("black", "purple", "darkorange", "forestgreen", "royalblue")
 nomes_metricas <- c("AUC", "Sensibilidade", "Especificidade", "Acuracia", "F1", "Brier")
 
 for (cen in names(cenarios)) {
