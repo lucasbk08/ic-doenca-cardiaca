@@ -27,6 +27,35 @@ Prediction doenca saudavel
        'Positive' Class : doenca          
                                           
 
+========== Reg. logistica penalizada ==========
+Confusion Matrix and Statistics
+
+          Reference
+Prediction doenca saudavel
+  doenca      104       28
+  saudavel     33      132
+                                          
+               Accuracy : 0.7946          
+                 95% CI : (0.7441, 0.8391)
+    No Information Rate : 0.5387          
+    P-Value [Acc > NIR] : <2e-16          
+                                          
+                  Kappa : 0.5857          
+                                          
+ Mcnemar's Test P-Value : 0.6085          
+                                          
+            Sensitivity : 0.7591          
+            Specificity : 0.8250          
+         Pos Pred Value : 0.7879          
+         Neg Pred Value : 0.8000          
+             Prevalence : 0.4613          
+         Detection Rate : 0.3502          
+   Detection Prevalence : 0.4444          
+      Balanced Accuracy : 0.7921          
+                                          
+       'Positive' Class : doenca          
+                                          
+
 ========== Arvore de decisao ==========
 Confusion Matrix and Statistics
 

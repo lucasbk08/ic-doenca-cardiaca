@@ -1,7 +1,11 @@
 "modelo_a","modelo_b","p_valor"
+"Regressao logistica","Reg. logistica penalizada",0.672
 "Regressao logistica","Arvore de decisao",6.46e-05
 "Regressao logistica","Random forest",0.677
 "Regressao logistica","Gradient boosting",0.34
+"Reg. logistica penalizada","Arvore de decisao",9.91e-06
+"Reg. logistica penalizada","Random forest",0.919
+"Reg. logistica penalizada","Gradient boosting",0.203
 "Arvore de decisao","Random forest",3.44e-06
 "Arvore de decisao","Gradient boosting",0.000244
 "Random forest","Gradient boosting",0.0923

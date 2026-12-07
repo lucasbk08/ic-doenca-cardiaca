@@ -1,5 +1,6 @@
 "modelo","brier","intercepto","inclinacao"
 "Regressao logistica",0.149,-0.056,0.751
+"Reg. logistica penalizada",0.155,0.014,1.328
 "Arvore de decisao",0.191,-0.012,0.65
 "Random forest",0.153,-0.031,1.181
 "Gradient boosting",0.154,0,0.914
