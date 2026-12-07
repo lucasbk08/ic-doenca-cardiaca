@@ -1,129 +1,153 @@
 # ------------------------------------------------------------
 # 08_avaliacao.R
-# Compara os 4 modelos: metricas, curvas ROC, matrizes de confusao
-# e testes de diferenca entre modelos
+# Avaliacao com as predicoes da validacao aninhada (fora dos folds de
+# treino): metricas por fold, curvas ROC, matrizes de confusao,
+# calibracao e testes de diferenca entre modelos.
+# Tudo e feito pros dois cenarios (completo e sem_exames).
 # ------------------------------------------------------------
 
-source("R/00_pacotes.R")
+source("R/funcoes.R")
 
-modelos <- list(
+res <- list(
   "Regressao logistica" = readRDS("resultados/modelos/regressao_logistica.rds"),
   "Arvore de decisao"   = readRDS("resultados/modelos/arvore_decisao.rds"),
   "Random forest"       = readRDS("resultados/modelos/random_forest.rds"),
   "Gradient boosting"   = readRDS("resultados/modelos/gradient_boosting.rds")
 )
-
-metricas <- c("ROC", "Sens", "Spec", "Accuracy", "F1")
-
-# ---- 1. metricas medias nos 10 folds (melhor configuracao de cada modelo) ----
-tabela <- do.call(rbind, lapply(names(modelos), function(nome) {
-  r <- modelos[[nome]]$resample
-  medias <- colMeans(r[metricas], na.rm = TRUE)
-  desvios <- apply(r[metricas], 2, sd, na.rm = TRUE)
-  data.frame(
-    modelo = nome,
-    metrica = metricas,
-    media = round(medias, 3),
-    dp = round(desvios, 3)
-  )
-}))
-
-# formato largo: uma linha por modelo, "media (dp)" em cada metrica
-tabela$texto <- paste0(format(tabela$media, nsmall = 3), " (",
-                       format(tabela$dp, nsmall = 3), ")")
-tabela_larga <- reshape(tabela[, c("modelo", "metrica", "texto")],
-                        idvar = "modelo", timevar = "metrica",
-                        direction = "wide")
-names(tabela_larga) <- c("modelo", "AUC", "Sensibilidade", "Especificidade",
-                         "Acuracia", "F1")
-rownames(tabela_larga) <- NULL
-
-print(tabela_larga)
-write.csv(tabela, "resultados/tabelas/metricas_cv.csv", row.names = FALSE)
-write.csv(tabela_larga, "resultados/tabelas/metricas_cv_resumo.csv",
-          row.names = FALSE)
-
-# melhores hiperparametros
-sink("resultados/tabelas/melhores_hiperparametros.txt")
-for (nome in names(modelos)) {
-  cat(nome, ":\n")
-  print(modelos[[nome]]$bestTune)
-  cat("\n")
-}
-sink()
-
-# ---- 2. curvas ROC com as predicoes de validacao (out-of-fold) ----
-# cada paciente aparece uma vez como validacao, entao da pra montar
-# uma curva ROC com as 297 predicoes de cada modelo
-rocs <- lapply(modelos, function(m) {
-  p <- m$pred
-  roc(response = p$obs, predictor = p$doenca,
-      levels = c("saudavel", "doenca"), direction = "<", quiet = TRUE)
-})
-
 cores <- c("black", "darkorange", "forestgreen", "royalblue")
-png("resultados/figuras/curvas_roc.png", width = 700, height = 700)
-plot(rocs[[1]], col = cores[1], lwd = 2, legacy.axes = TRUE,
-     xlab = "1 - Especificidade", ylab = "Sensibilidade",
-     main = "Curvas ROC (predicoes de validacao, CV 10-fold)")
-for (i in 2:length(rocs)) {
-  plot(rocs[[i]], col = cores[i], lwd = 2, add = TRUE)
+nomes_metricas <- c("AUC", "Sensibilidade", "Especificidade", "Acuracia", "F1", "Brier")
+
+for (cen in names(cenarios)) {
+  cat("\n################ Cenario:", cen, "################\n")
+  oof <- lapply(res, function(r) r[[cen]]$oof)
+  arq <- function(nome, ext) paste0("resultados/", ext, "/", nome, "_", cen,
+                                    ifelse(ext == "figuras", ".png", ".csv"))
+
+  # ---- 1. metricas em cada fold externo -> media (dp) ----
+  por_fold <- do.call(rbind, lapply(names(oof), function(m) {
+    o <- oof[[m]]
+    do.call(rbind, lapply(split(o, o$fold), function(f) {
+      data.frame(modelo = m, fold = f$fold[1], t(metricas(f$obs, f$prob)))
+    }))
+  }))
+  write.csv(por_fold, arq("metricas_por_fold", "tabelas"), row.names = FALSE)
+
+  resumo <- do.call(rbind, lapply(split(por_fold, por_fold$modelo), function(d) {
+    medias <- colMeans(d[nomes_metricas], na.rm = TRUE)
+    dps <- apply(d[nomes_metricas], 2, sd, na.rm = TRUE)
+    data.frame(modelo = d$modelo[1],
+               t(paste0(format(round(medias, 3), nsmall = 3), " (",
+                        format(round(dps, 3), nsmall = 3), ")")))
+  }))
+  names(resumo) <- c("modelo", nomes_metricas)
+  resumo <- resumo[match(names(res), resumo$modelo), ]
+  print(resumo, row.names = FALSE)
+  write.csv(resumo, arq("metricas_resumo", "tabelas"), row.names = FALSE)
+
+  # hiperparametros escolhidos em cada fold externo
+  sink(paste0("resultados/tabelas/hiperparametros_por_fold_", cen, ".txt"))
+  for (m in names(res)) {
+    cat(m, "\n")
+    print(res[[m]][[cen]]$params, row.names = FALSE)
+    cat("\n")
+  }
+  sink()
+
+  # ---- 2. curvas ROC com as 297 predicoes fora do fold ----
+  rocs <- lapply(oof, function(o) roc_obj(o$obs, o$prob))
+  png(arq("curvas_roc", "figuras"), width = 700, height = 700)
+  plot(rocs[[1]], col = cores[1], lwd = 2, legacy.axes = TRUE,
+       xlab = "1 - Especificidade", ylab = "Sensibilidade",
+       main = paste("Curvas ROC - validacao aninhada -", cen))
+  for (i in 2:length(rocs)) plot(rocs[[i]], col = cores[i], lwd = 2, add = TRUE)
+  legend("bottomright", bty = "n", lwd = 2, col = cores,
+         legend = paste0(names(rocs), " (AUC = ",
+                         sapply(rocs, function(r) format(round(auc(r), 3), nsmall = 3)), ")"))
+  dev.off()
+
+  auc_ic <- do.call(rbind, lapply(names(rocs), function(m) {
+    ic <- ci.auc(rocs[[m]])   # IC 95% de DeLong
+    data.frame(modelo = m, auc = round(ic[2], 3),
+               ic_inf = round(ic[1], 3), ic_sup = round(ic[3], 3))
+  }))
+  write.csv(auc_ic, arq("auc_ic95", "tabelas"), row.names = FALSE)
+
+  # ---- 3. matrizes de confusao (limiar 0,5, predicoes fora do fold) ----
+  sink(paste0("resultados/tabelas/matrizes_confusao_", cen, ".txt"))
+  for (m in names(oof)) {
+    o <- oof[[m]]
+    classe <- factor(ifelse(o$prob >= 0.5, "doenca", "saudavel"),
+                     levels = c("doenca", "saudavel"))
+    cat("==========", m, "==========\n")
+    print(confusionMatrix(classe, o$obs, positive = "doenca"))
+    cat("\n")
+  }
+  sink()
+
+  # ---- 4. calibracao ----
+  calib <- do.call(rbind, lapply(names(oof), function(m) {
+    o <- oof[[m]]
+    data.frame(modelo = m, brier = round(mean((o$prob - (o$obs == "doenca"))^2), 3),
+               t(round(calibracao(o$obs, o$prob), 3)))
+  }))
+  print(calib, row.names = FALSE)
+  write.csv(calib, arq("calibracao", "tabelas"), row.names = FALSE)
+
+  # curva de calibracao: pacientes agrupados em 10 faixas de probabilidade
+  # prevista; em cada faixa compara a media prevista com a proporcao real
+  pontos <- do.call(rbind, lapply(names(oof), function(m) {
+    o <- oof[[m]]
+    faixa <- cut(o$prob, breaks = unique(quantile(o$prob, 0:10 / 10)),
+                 include.lowest = TRUE)
+    data.frame(modelo = m,
+               previsto = tapply(o$prob, faixa, mean),
+               observado = tapply(o$obs == "doenca", faixa, mean))
+  }))
+  pontos$modelo <- factor(pontos$modelo, levels = names(res))
+  g <- ggplot(pontos, aes(previsto, observado, color = modelo)) +
+    geom_abline(linetype = "dashed", color = "grey50") +
+    geom_line() + geom_point() +
+    scale_color_manual(values = cores) +
+    coord_equal(xlim = c(0, 1), ylim = c(0, 1)) +
+    labs(x = "Probabilidade prevista", y = "Proporcao observada de doenca",
+         color = NULL, title = paste("Curvas de calibracao -", cen)) +
+    theme_minimal()
+  ggsave(arq("calibracao", "figuras"), g, width = 7, height = 6, bg = "white")
+
+  # ---- 5. os modelos sao diferentes mesmo? ----
+  # (a) AUC por fold externo, teste t pareado contra a regressao logistica
+  #     (correcao de Holm pras 3 comparacoes)
+  auc_fold <- reshape(por_fold[, c("modelo", "fold", "AUC")], idvar = "fold",
+                      timevar = "modelo", direction = "wide")
+  ref <- auc_fold[["AUC.Regressao logistica"]]
+  pareado <- do.call(rbind, lapply(names(res)[-1], function(m) {
+    t <- t.test(auc_fold[[paste0("AUC.", m)]], ref, paired = TRUE)
+    data.frame(modelo = m, dif_media_auc = round(unname(t$estimate), 3),
+               ic_inf = round(t$conf.int[1], 3), ic_sup = round(t$conf.int[2], 3),
+               p_valor = t$p.value)
+  }))
+  pareado$p_holm <- signif(p.adjust(pareado$p_valor, "holm"), 3)
+  pareado$p_valor <- signif(pareado$p_valor, 3)
+  print(pareado, row.names = FALSE)
+  write.csv(pareado, arq("teste_pareado_vs_rl", "tabelas"), row.names = FALSE)
+
+  # (b) DeLong entre as curvas ROC, todos os pares
+  pares <- combn(names(rocs), 2)
+  delong <- do.call(rbind, lapply(seq_len(ncol(pares)), function(j) {
+    a <- pares[1, j]; b <- pares[2, j]
+    t <- roc.test(rocs[[a]], rocs[[b]], method = "delong")
+    data.frame(modelo_a = a, modelo_b = b, p_valor = signif(t$p.value, 3))
+  }))
+  write.csv(delong, arq("teste_delong", "tabelas"), row.names = FALSE)
+
+  g <- ggplot(por_fold, aes(x = factor(modelo, levels = names(res)), y = AUC)) +
+    geom_boxplot(outlier.shape = NA) +
+    geom_line(aes(group = fold), color = "grey70") +
+    geom_point() +
+    labs(x = NULL, y = "AUC no fold externo",
+         title = paste("AUC nos 10 folds externos -", cen)) +
+    theme_minimal()
+  ggsave(arq("auc_por_fold", "figuras"), g, width = 8, height = 5, bg = "white")
 }
-legenda <- paste0(names(rocs), " (AUC = ",
-                  sapply(rocs, function(r) format(round(auc(r), 3), nsmall = 3)),
-                  ")")
-legend("bottomright", legend = legenda, col = cores, lwd = 2, bty = "n")
-dev.off()
 
-auc_ic <- do.call(rbind, lapply(names(rocs), function(nome) {
-  ic <- ci.auc(rocs[[nome]])   # IC 95% pelo metodo de DeLong
-  data.frame(modelo = nome, auc = round(ic[2], 3),
-             ic_inf = round(ic[1], 3), ic_sup = round(ic[3], 3))
-}))
-print(auc_ic)
-write.csv(auc_ic, "resultados/tabelas/auc_oof_ic95.csv", row.names = FALSE)
-
-# ---- 3. matrizes de confusao (limiar 0,5) ----
-# Usei as predicoes de validacao em vez de prever no proprio treino,
-# porque prever nos dados de treino da um resultado otimista demais
-sink("resultados/tabelas/matrizes_confusao.txt")
-for (nome in names(modelos)) {
-  p <- modelos[[nome]]$pred
-  classe <- factor(ifelse(p$doenca >= 0.5, "doenca", "saudavel"),
-                   levels = c("doenca", "saudavel"))
-  cat("==========", nome, "==========\n")
-  print(confusionMatrix(classe, p$obs, positive = "doenca", mode = "everything"))
-  cat("\n")
-}
-sink()
-
-# ---- 4. os modelos sao diferentes mesmo? ----
-# (a) comparacao fold a fold (mesmos folds nos 4 modelos)
-comparacao <- resamples(modelos)
-diferencas <- diff(comparacao)
-
-sink("resultados/tabelas/comparacao_modelos.txt")
-cat("=== Metricas por fold ===\n")
-print(summary(comparacao))
-cat("\n=== Diferencas entre modelos (teste t pareado, correcao de Bonferroni) ===\n")
-print(summary(diferencas))
-sink()
-
-png("resultados/figuras/boxplot_metricas_folds.png", width = 900, height = 600)
-print(bwplot(comparacao, metric = c("ROC", "Sens", "Spec"),
-             main = "Metricas nos 10 folds"))
-dev.off()
-
-# (b) teste de DeLong entre as curvas ROC, todos os pares
-pares <- combn(names(rocs), 2)
-delong <- do.call(rbind, lapply(seq_len(ncol(pares)), function(j) {
-  a <- pares[1, j]; b <- pares[2, j]
-  t <- roc.test(rocs[[a]], rocs[[b]], method = "delong")
-  data.frame(modelo_a = a, modelo_b = b,
-             auc_a = round(auc(rocs[[a]]), 3), auc_b = round(auc(rocs[[b]]), 3),
-             p_valor = signif(t$p.value, 3))
-}))
-print(delong)
-write.csv(delong, "resultados/tabelas/teste_delong.csv", row.names = FALSE)
-
-cat("Avaliacao salva em resultados/\n")
+cat("\nAvaliacao salva em resultados/\n")
