@@ -1,7 +1,7 @@
 # ------------------------------------------------------------
 # 07_gradient_boosting.R
-# Gradient boosting (gbm) com grid search em
-# n.trees, interaction.depth e shrinkage
+# Gradient boosting (gbm), grid search em n.trees, interaction.depth
+# e shrinkage, dentro da validacao aninhada
 # ------------------------------------------------------------
 
 source("R/funcoes.R")
@@ -13,22 +13,12 @@ grade_gbm <- expand.grid(
   n.minobsinnode = 10   # padrao do gbm, deixei fixo
 )
 
-set.seed(SEMENTE)
-modelo_gbm <- train(
-  x = x, y = y,
-  method = "gbm",
-  metric = "ROC",
-  preProcess = c("center", "scale"),
-  tuneGrid = grade_gbm,
-  trControl = controle,
-  verbose = FALSE
-)
+resultado_gbm <- lapply(names(cenarios), function(cen) {
+  cat("Gradient boosting - cenario", cen, "\n")
+  validacao_aninhada(cenarios[[cen]], "gbm", grade = grade_gbm, verbose = FALSE)
+})
+names(resultado_gbm) <- names(cenarios)
 
-print(modelo_gbm)
-print(modelo_gbm$bestTune)
+print(resultado_gbm$completo$params)
 
-png("resultados/figuras/gbm_grid.png", width = 900, height = 500)
-print(plot(modelo_gbm, main = "AUC no grid do gradient boosting (CV 10-fold)"))
-dev.off()
-
-saveRDS(modelo_gbm, "resultados/modelos/gradient_boosting.rds")
+saveRDS(resultado_gbm, "resultados/modelos/gradient_boosting.rds")
