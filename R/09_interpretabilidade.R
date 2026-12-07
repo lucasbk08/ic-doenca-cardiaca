@@ -1,15 +1,17 @@
 # ------------------------------------------------------------
 # 09_interpretabilidade.R
-# Odds ratios (regressao logistica), arvore podada e importancia
-# de variaveis (random forest e gradient boosting)
+# Interpretabilidade GLOBAL: odds ratios (regressao logistica), arvore
+# podada e importancia de variaveis (random forest e gradient boosting).
+# As explicacoes individuais (SHAP) ficam no script 10.
 # ------------------------------------------------------------
 
 source("R/00_pacotes.R")
 
 dados <- readRDS("dados/cleveland_processado.rds")
-arvore <- readRDS("resultados/modelos/arvore_decisao.rds")
-rf     <- readRDS("resultados/modelos/random_forest.rds")
-gbm_m  <- readRDS("resultados/modelos/gradient_boosting.rds")
+# modelos finais (treinados com todos os dados) do cenario completo
+arvore <- readRDS("resultados/modelos/arvore_decisao.rds")$completo$final
+rf     <- readRDS("resultados/modelos/random_forest.rds")$completo$final
+gbm_m  <- readRDS("resultados/modelos/gradient_boosting.rds")$completo$final
 
 preditoras <- setdiff(names(dados), "doenca")
 
@@ -55,7 +57,7 @@ g <- ggplot(tabela_or, aes(x = odds_ratio, y = reorder(termo, odds_ratio),
   labs(x = "Odds ratio (IC 95%, escala log)", y = NULL, color = NULL,
        title = "Regressao logistica - odds ratios") +
   theme_minimal()
-ggsave("resultados/figuras/rl_odds_ratios.png", g, width = 7, height = 7)
+ggsave("resultados/figuras/rl_odds_ratios.png", g, width = 7, height = 7, bg = "white")
 
 # ============================================================
 # 2. Arvore de decisao podada
@@ -113,7 +115,7 @@ g <- ggplot(imp_gbm, aes(x = influencia_relativa,
   labs(x = "Influencia relativa (%)", y = NULL,
        title = "Gradient boosting - influencia relativa") +
   theme_minimal()
-ggsave("resultados/figuras/gbm_influencia.png", g, width = 6, height = 5)
+ggsave("resultados/figuras/gbm_influencia.png", g, width = 6, height = 5, bg = "white")
 
 # ============================================================
 # 5. Os modelos concordam sobre quais variaveis importam?
