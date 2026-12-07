@@ -1,0 +1,14 @@
+"variavel","mean_decrease_accuracy","mean_decrease_gini"
+"cp",17.046,16.792
+"thalach",11.225,16.591
+"ca",23.338,16.158
+"thal",20.219,15.523
+"oldpeak",14.088,15.064
+"age",8.296,12.355
+"chol",-0.474,11.238
+"trestbps",2.178,10.105
+"exang",9.911,7.821
+"slope",7.654,7.535
+"sex",12.182,5.304
+"restecg",2.015,3.004
+"fbs",-0.275,1.241

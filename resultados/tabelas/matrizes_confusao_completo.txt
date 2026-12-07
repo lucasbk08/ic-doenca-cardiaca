@@ -1,0 +1,116 @@
+========== Regressao logistica ==========
+Confusion Matrix and Statistics
+
+          Reference
+Prediction doenca saudavel
+  doenca      108       19
+  saudavel     29      141
+                                          
+               Accuracy : 0.8384          
+                 95% CI : (0.7915, 0.8784)
+    No Information Rate : 0.5387          
+    P-Value [Acc > NIR] : <2e-16          
+                                          
+                  Kappa : 0.6731          
+                                          
+ Mcnemar's Test P-Value : 0.1939          
+                                          
+            Sensitivity : 0.7883          
+            Specificity : 0.8812          
+         Pos Pred Value : 0.8504          
+         Neg Pred Value : 0.8294          
+             Prevalence : 0.4613          
+         Detection Rate : 0.3636          
+   Detection Prevalence : 0.4276          
+      Balanced Accuracy : 0.8348          
+                                          
+       'Positive' Class : doenca          
+                                          
+
+========== Arvore de decisao ==========
+Confusion Matrix and Statistics
+
+          Reference
+Prediction doenca saudavel
+  doenca      101       26
+  saudavel     36      134
+                                         
+               Accuracy : 0.7912         
+                 95% CI : (0.7405, 0.836)
+    No Information Rate : 0.5387         
+    P-Value [Acc > NIR] : <2e-16         
+                                         
+                  Kappa : 0.5778         
+                                         
+ Mcnemar's Test P-Value : 0.253          
+                                         
+            Sensitivity : 0.7372         
+            Specificity : 0.8375         
+         Pos Pred Value : 0.7953         
+         Neg Pred Value : 0.7882         
+             Prevalence : 0.4613         
+         Detection Rate : 0.3401         
+   Detection Prevalence : 0.4276         
+      Balanced Accuracy : 0.7874         
+                                         
+       'Positive' Class : doenca         
+                                         
+
+========== Random forest ==========
+Confusion Matrix and Statistics
+
+          Reference
+Prediction doenca saudavel
+  doenca      107       20
+  saudavel     30      140
+                                          
+               Accuracy : 0.8316          
+                 95% CI : (0.7841, 0.8724)
+    No Information Rate : 0.5387          
+    P-Value [Acc > NIR] : <2e-16          
+                                          
+                  Kappa : 0.6595          
+                                          
+ Mcnemar's Test P-Value : 0.2031          
+                                          
+            Sensitivity : 0.7810          
+            Specificity : 0.8750          
+         Pos Pred Value : 0.8425          
+         Neg Pred Value : 0.8235          
+             Prevalence : 0.4613          
+         Detection Rate : 0.3603          
+   Detection Prevalence : 0.4276          
+      Balanced Accuracy : 0.8280          
+                                          
+       'Positive' Class : doenca          
+                                          
+
+========== Gradient boosting ==========
+Confusion Matrix and Statistics
+
+          Reference
+Prediction doenca saudavel
+  doenca      107       20
+  saudavel     30      140
+                                          
+               Accuracy : 0.8316          
+                 95% CI : (0.7841, 0.8724)
+    No Information Rate : 0.5387          
+    P-Value [Acc > NIR] : <2e-16          
+                                          
+                  Kappa : 0.6595          
+                                          
+ Mcnemar's Test P-Value : 0.2031          
+                                          
+            Sensitivity : 0.7810          
+            Specificity : 0.8750          
+         Pos Pred Value : 0.8425          
+         Neg Pred Value : 0.8235          
+             Prevalence : 0.4613          
+         Detection Rate : 0.3603          
+   Detection Prevalence : 0.4276          
+      Balanced Accuracy : 0.8280          
+                                          
+       'Positive' Class : doenca          
+                                          
+

@@ -1,0 +1,52 @@
+Regressao logistica 
+ fold parameter
+    1      none
+    2      none
+    3      none
+    4      none
+    5      none
+    6      none
+    7      none
+    8      none
+    9      none
+   10      none
+
+Arvore de decisao 
+ fold    cp
+    1 0.010
+    2 0.010
+    3 0.025
+    4 0.005
+    5 0.025
+    6 0.015
+    7 0.005
+    8 0.015
+    9 0.025
+   10 0.020
+
+Random forest 
+ fold mtry
+    1    2
+    2    2
+    3    2
+    4    2
+    5    2
+    6    2
+    7    2
+    8    2
+    9    2
+   10    2
+
+Gradient boosting 
+ fold n.trees interaction.depth shrinkage n.minobsinnode
+    1     100                 1      0.10             10
+    2     200                 1      0.10             10
+    3     300                 2      0.01             10
+    4     100                 1      0.10             10
+    5     100                 1      0.10             10
+    6     100                 1      0.10             10
+    7     100                 1      0.10             10
+    8     300                 2      0.01             10
+    9     300                 3      0.01             10
+   10     100                 1      0.10             10
+

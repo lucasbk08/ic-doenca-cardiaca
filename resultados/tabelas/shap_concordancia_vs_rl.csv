@@ -1,0 +1,4 @@
+"modelo","spearman_paciente_mediana","spearman_paciente_q1","spearman_paciente_q3","top3_em_comum_media"
+"Arvore de decisao",0.65,0.516,0.717,2.15
+"Random forest",0.819,0.72,0.879,1.75
+"Gradient boosting",0.807,0.724,0.862,2.14

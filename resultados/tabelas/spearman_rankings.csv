@@ -1,0 +1,5 @@
+"","Reg. logistica","Arvore","Random forest","Gradient boosting"
+"Reg. logistica",1,0.699,0.484,0.768
+"Arvore",0.699,1,0.751,0.891
+"Random forest",0.484,0.751,1,0.773
+"Gradient boosting",0.768,0.891,0.773,1

@@ -1,0 +1,14 @@
+"","Arvore de decisao","Random forest","Gradient boosting"
+"age",NA,-0.595,-0.817
+"sex",NA,0.932,0.99
+"cp",0.859,0.867,0.888
+"trestbps",NA,0.423,0.72
+"chol",NA,0.596,NA
+"fbs",NA,0.646,NA
+"restecg",NA,0.811,NA
+"thalach",NA,0.836,0.862
+"exang",NA,0.933,0.99
+"oldpeak",NA,0.87,0.934
+"slope",NA,0.919,0.987
+"ca",0.888,0.941,0.96
+"thal",0.806,0.891,0.894

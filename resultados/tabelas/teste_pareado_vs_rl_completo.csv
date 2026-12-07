@@ -1,0 +1,4 @@
+"modelo","dif_media_auc","ic_inf","ic_sup","p_valor","p_holm"
+"Arvore de decisao",-0.081,-0.147,-0.016,0.0198,0.0595
+"Random forest",0,-0.022,0.023,0.965,0.971
+"Gradient boosting",-0.005,-0.021,0.011,0.486,0.971

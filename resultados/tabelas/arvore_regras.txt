@@ -1,0 +1,22 @@
+n= 297 
+
+node), split, n, loss, yval, (yprob)
+      * denotes terminal node
+
+ 1) root 297 137 saudavel (0.4612795 0.5387205)  
+   2) thal=6,7 133  33 doenca (0.7518797 0.2481203)  
+     4) cp=4 89  10 doenca (0.8876404 0.1123596) *
+     5) cp=1,2,3 44  21 saudavel (0.4772727 0.5227273)  
+      10) ca=1,2,3 17   4 doenca (0.7647059 0.2352941) *
+      11) ca=0 27   8 saudavel (0.2962963 0.7037037) *
+   3) thal=3 164  37 saudavel (0.2256098 0.7743902)  
+     6) ca=1,2,3 49  24 saudavel (0.4897959 0.5102041)  
+      12) cp=4 20   3 doenca (0.8500000 0.1500000) *
+      13) cp=1,2,3 29   7 saudavel (0.2413793 0.7586207) *
+     7) ca=0 115  13 saudavel (0.1130435 0.8869565) *
+
+Importancia das variaveis na arvore:
+    thal       cp  thalach    exang       ca  oldpeak      sex trestbps 
+   40.68    30.97    18.58    14.89    14.33    13.73    10.09     3.08 
+   slope      age     chol 
+    2.63     2.18     0.27 

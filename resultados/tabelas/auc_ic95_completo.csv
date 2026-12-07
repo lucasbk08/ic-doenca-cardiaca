@@ -1,0 +1,5 @@
+"modelo","auc","ic_inf","ic_sup"
+"Regressao logistica",0.901,0.864,0.937
+"Arvore de decisao",0.818,0.766,0.869
+"Random forest",0.905,0.871,0.939
+"Gradient boosting",0.89,0.852,0.928
